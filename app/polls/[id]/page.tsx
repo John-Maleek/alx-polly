@@ -1,9 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function PollDetailPage({ params }: { params: { id: string } }) {
+export default async function PollDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  
   const poll = {
-    id: params.id,
+    id,
     title: "Best JavaScript framework?",
     options: ["React", "Vue", "Svelte", "Angular"],
   };
