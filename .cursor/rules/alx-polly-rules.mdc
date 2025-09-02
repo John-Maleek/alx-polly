@@ -1,7 +1,7 @@
 ---
 description: Core rules, conventions, and architectural guidelines for the Polling App with QR Code Sharing project.
 globs:
-alwaysApply: false
+alwaysApply: true
 ---
 
 ## Project Overview: Polling App with QR Code Sharing
