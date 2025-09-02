@@ -1,5 +1,5 @@
 -- Enable Row Level Security (RLS)
-ALTER TABLE auth.users ENABLE ROW LEVEL SECURITY;
+-- ALTER TABLE auth.users ENABLE ROW LEVEL SECURITY;
 
 -- Create polls table
 CREATE TABLE polls (

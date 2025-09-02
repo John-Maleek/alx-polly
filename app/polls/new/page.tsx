@@ -15,6 +15,7 @@ export default function NewPollPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [options, setOptions] = useState("");
+  const [allowMultipleVotes, setAllowMultipleVotes] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { user } = useAuth();
@@ -31,6 +32,12 @@ export default function NewPollPage() {
       return;
     }
 
+    if (!title.trim()) {
+      setError("Please enter a poll title");
+      setLoading(false);
+      return;
+    }
+
     const optionsList = options
       .split('\n')
       .map(opt => opt.trim())
@@ -42,10 +49,17 @@ export default function NewPollPage() {
       return;
     }
 
+    if (optionsList.length > 10) {
+      setError("Please provide no more than 10 options");
+      setLoading(false);
+      return;
+    }
+
     const result = await createPollAction({
-      title,
-      description,
+      title: title.trim(),
+      description: description.trim(),
       options: optionsList,
+      allow_multiple_votes: allowMultipleVotes,
     }, user.id);
 
     if (result.success) {
@@ -56,52 +70,106 @@ export default function NewPollPage() {
     }
   };
 
+  const optionCount = options
+    .split('\n')
+    .map(opt => opt.trim())
+    .filter(opt => opt.length > 0).length;
+
   return (
     <ProtectedRoute>
       <div className="mx-auto max-w-2xl p-6">
         <Card>
           <CardHeader>
-            <CardTitle>New Poll</CardTitle>
+            <CardTitle>Create New Poll</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-6">
               {error && (
-                <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md">
+                <div className="text-sm text-red-600 bg-red-50 p-3 rounded-md border border-red-200">
                   {error}
                 </div>
               )}
+              
               <div className="space-y-2">
-                <Label htmlFor="title">Title</Label>
+                <Label htmlFor="title">Poll Question *</Label>
                 <Input
                   id="title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Question title"
+                  placeholder="e.g., What's your favorite programming language?"
                   required
+                  maxLength={200}
                 />
+                <p className="text-xs text-muted-foreground">
+                  {title.length}/200 characters
+                </p>
               </div>
+
               <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">Description (Optional)</Label>
                 <Textarea
                   id="description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Optional description"
+                  placeholder="Add more context about your poll..."
+                  maxLength={500}
                 />
+                <p className="text-xs text-muted-foreground">
+                  {description.length}/500 characters
+                </p>
               </div>
+
               <div className="space-y-2">
-                <Label htmlFor="options">Options</Label>
+                <Label htmlFor="options">Poll Options *</Label>
                 <Textarea
                   id="options"
                   value={options}
                   onChange={(e) => setOptions(e.target.value)}
-                  placeholder="Enter one option per line"
+                  placeholder="Enter one option per line&#10;e.g.,&#10;JavaScript&#10;Python&#10;TypeScript&#10;Rust"
                   required
+                  rows={6}
                 />
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>{optionCount} options</span>
+                  <span>Minimum 2, Maximum 10</span>
+                </div>
               </div>
-              <Button type="submit" disabled={loading}>
-                {loading ? "Creating..." : "Create"}
-              </Button>
+
+              <div className="space-y-2">
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="allowMultipleVotes"
+                    checked={allowMultipleVotes}
+                    onChange={(e) => setAllowMultipleVotes(e.target.checked)}
+                    className="rounded border-gray-300"
+                  />
+                  <Label htmlFor="allowMultipleVotes" className="text-sm">
+                    Allow multiple votes per user
+                  </Label>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  If enabled, users can vote for multiple options
+                </p>
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <Button 
+                  type="submit" 
+                  disabled={loading || !title.trim() || optionCount < 2}
+                  className="flex-1"
+                >
+                  {loading ? "Creating Poll..." : "Create Poll"}
+                </Button>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => router.back()}
+                  disabled={loading}
+                >
+                  Cancel
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
