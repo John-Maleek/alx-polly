@@ -1,0 +1,10 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+## Code style
+- Always use camel case for variable names
+- Always ensure that API responses are typed
+- Always ensure functions are not longer than 20 lines
