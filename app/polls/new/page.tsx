@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { createPollAction } from "@/lib/actions";
+
 import { useAuth } from "@/contexts/auth-context";
 import ProtectedRoute from "@/components/auth/protected-route";
 
@@ -55,12 +55,20 @@ export default function NewPollPage() {
       return;
     }
 
-    const result = await createPollAction({
-      title: title.trim(),
-      description: description.trim(),
-      options: optionsList,
-      allow_multiple_votes: allowMultipleVotes,
-    }, user.id);
+    const response = await fetch('/api/polls', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title: title.trim(),
+        description: description.trim(),
+        options: optionsList,
+        allow_multiple_votes: allowMultipleVotes,
+      }),
+    });
+
+    const result = await response.json();
 
     if (result.success) {
       router.push(`/polls/${result.pollId}`);

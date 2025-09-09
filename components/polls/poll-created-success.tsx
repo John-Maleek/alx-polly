@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Copy, Share2 } from "lucide-react";
@@ -51,7 +51,7 @@ export default function PollCreatedSuccess({ pollId, pollTitle }: PollCreatedSuc
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-center text-green-700">
-            Your poll "{pollTitle}" has been created and is ready for voting.
+            Your poll &quot;{pollTitle}&quot; has been created and is ready for voting.
           </p>
           
           <div className="space-y-3">

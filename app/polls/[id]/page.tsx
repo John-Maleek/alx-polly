@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import PollVoteForm from "@/components/polls/poll-vote-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPollServer } from "@/lib/database";
 import { notFound } from "next/navigation";
@@ -19,18 +19,12 @@ export default async function PollDetailPage({ params }: { params: Promise<{ id:
             )}
           </CardHeader>
           <CardContent>
-            <div className="grid gap-2">
-              {poll.options.map((option) => (
-                <Button key={option.id} variant="outline" className="justify-start">
-                  {option.text}
-                </Button>
-              ))}
-            </div>
+            <PollVoteForm poll={poll} />
           </CardContent>
         </Card>
       </div>
     );
-  } catch (error) {
+  } catch {
     notFound();
   }
 } 
